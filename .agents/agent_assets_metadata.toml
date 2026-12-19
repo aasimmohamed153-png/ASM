@@ -1,0 +1,9 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "_oBCGBjtNw5ySV5KHPDsK"
+uri = "file://attached_assets/aasim-store-website-files.zip"
+type = "unspecified"
+title = "Aasim Store website files"
+description = "Complete Aasim Store package with editable React/TypeScript source, CSS, Firebase Firestore rules, and a ready-to-host HTML/CSS/JavaScript build."

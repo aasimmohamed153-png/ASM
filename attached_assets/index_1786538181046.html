@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aasim Store — Groceries Delivered in Minutes | Coimbatore</title>
+<meta name="description" content="Aasim Store: fresh groceries, fruits, vegetables, dairy and daily essentials delivered fast to your door in Coimbatore. Order online with COD.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green-900:#1B4332; --green-700:#2E7D32; --green-600:#3C8F41; --green-100:#E8F3E9;
+    --cream:#FBF9F4; --paper:#FFFFFF; --amber:#E08E1D; --amber-dark:#B76E0F;
+    --stamp-red:#C1440E; --ink:#1F2A22; --ink-soft:#5B6B5E; --line:#E1DED2;
+    --shadow:0 1px 2px rgba(31,42,34,.06), 0 8px 24px rgba(31,42,34,.06); --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--ink);-webkit-font-smoothing:antialiased;}
+  body.dark{--cream:#16201A;--paper:#1E2B22;--ink:#EAF2EA;--ink-soft:#9FB3A3;--line:#2C3B31;--green-100:#22352A;}
+  h1,h2,h3{font-family:'Fraunces',serif;margin:0;}
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+  input{font-family:inherit;}
+  .container{max-width:1180px;margin:0 auto;padding:0 20px;}
+  .skip-link{position:absolute;left:-999px;top:0;background:#fff;padding:8px 14px;z-index:999;}
+  .skip-link:focus{left:8px;top:8px;}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:9px;padding:10px 18px;font-size:.86rem;font-weight:600;}
+  .btn-primary{background:var(--green-700);color:#fff;}
+  .btn-primary:hover{background:var(--green-900);}
+  .btn-accent{background:var(--amber);color:#3A2600;}
+  .btn-accent:hover{background:var(--amber-dark);color:#fff;}
+  .btn-outline{background:none;border:1.4px solid var(--line);color:var(--ink);}
+  .btn-sm{padding:6px 12px;font-size:.76rem;}
+  .btn[disabled]{opacity:.5;cursor:not-allowed;}
+  .text-muted{color:var(--ink-soft);}
+
+  /* ---------- Header ---------- */
+  .site-header{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:60;}
+  .site-header .container{display:flex;align-items:center;gap:16px;padding:12px 20px;flex-wrap:wrap;}
+  .logo{display:flex;align-items:center;gap:8px;font-family:'Fraunces',serif;font-weight:700;font-size:1.2rem;color:var(--green-900);}
+  .logo-mark{width:34px;height:34px;border-radius:9px;background:var(--green-700);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+  .location-pill{display:none;background:var(--green-100);border:none;border-radius:999px;padding:8px 14px;font-size:.8rem;white-space:nowrap;color:var(--ink);}
+  @media(min-width:760px){.location-pill{display:inline-flex;align-items:center;gap:4px;}}
+  .search-bar{flex:1;min-width:200px;position:relative;display:flex;align-items:center;background:var(--green-100);border-radius:999px;padding:0 14px;}
+  .search-icon{opacity:.6;}
+  .search-bar input{flex:1;border:none;background:transparent;padding:10px 8px;outline:none;font-size:.88rem;color:var(--ink);}
+  .search-actions{display:flex;gap:4px;}
+  .search-actions button{background:none;border:none;font-size:1rem;padding:6px;border-radius:8px;}
+  .search-actions button:hover{background:rgba(0,0,0,.05);}
+  .search-suggestions{list-style:none;margin:0;padding:0;position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);display:none;overflow:hidden;z-index:40;}
+  .search-suggestions.show{display:block;}
+  .search-suggestions li{padding:10px 14px;font-size:.86rem;cursor:pointer;}
+  .search-suggestions li:hover{background:var(--green-100);}
+  .header-actions{display:flex;align-items:center;gap:6px;}
+  .btn-icon{background:none;border:none;font-size:1.05rem;padding:8px;border-radius:9px;}
+  .btn-icon:hover{background:var(--green-100);}
+  .header-icon-btn{position:relative;display:flex;flex-direction:column;align-items:center;font-size:.68rem;color:var(--ink-soft);background:none;border:none;padding:6px 10px;border-radius:9px;gap:2px;}
+  .header-icon-btn:hover{background:var(--green-100);}
+  .header-icon-btn span:first-child{font-size:1.05rem;}
+  .badge{position:absolute;top:0;right:2px;background:var(--stamp-red);color:#fff;font-size:.62rem;font-weight:700;border-radius:999px;padding:0 5px;min-width:15px;text-align:center;}
+
+  /* ---------- Category nav ---------- */
+  .category-nav{background:var(--green-900);}
+  .category-nav .container{display:flex;gap:4px;overflow-x:auto;padding:0 20px;}
+  .category-nav button{background:none;border:none;color:#CFE3D1;padding:11px 14px;font-size:.82rem;white-space:nowrap;font-weight:500;border-bottom:2px solid transparent;}
+  .category-nav button:hover{color:#fff;}
+  .category-nav button.active{color:#fff;border-bottom-color:var(--amber);}
+
+  /* ---------- Hero ---------- */
+  .hero-slider{background:linear-gradient(120deg,var(--green-700),var(--green-900));color:#fff;padding:48px 20px;text-align:center;}
+  .hero-slider h1{font-size:2rem;color:#fff;margin-bottom:10px;line-height:1.25;}
+  .hero-slider p{opacity:.9;margin-bottom:18px;}
+
+  /* ---------- Sections ---------- */
+  .section{padding:34px 0;}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px;}
+  .section-head h2{font-size:1.3rem;color:var(--green-900);}
+  .section-head a{color:var(--green-700);font-size:.85rem;font-weight:600;}
+
+  .chip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;}
+  .chip-card{background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 10px;text-align:center;font-size:.8rem;font-weight:600;color:var(--ink);}
+  .chip-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.1);}
+  .chip-icon{font-size:1.7rem;margin-bottom:6px;}
+
+  .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;}
+  .product-card{background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;display:flex;flex-direction:column;position:relative;}
+  .product-img{height:110px;border-radius:10px;background:var(--green-100);display:flex;align-items:center;justify-content:center;font-size:2.2rem;margin-bottom:10px;overflow:hidden;}
+  .product-img img{width:100%;height:100%;object-fit:cover;}
+  .wishlist-btn{position:absolute;top:20px;right:20px;background:rgba(255,255,255,.9);border:none;border-radius:50%;width:28px;height:28px;font-size:.85rem;}
+  .product-cat{font-size:.68rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px;}
+  .product-name{font-size:.88rem;font-weight:600;margin-bottom:6px;flex:1;line-height:1.3;}
+  .product-price{font-size:.92rem;font-weight:700;color:var(--green-900);margin-bottom:8px;}
+  .product-price s{color:#B7C2B8;font-weight:400;margin-left:5px;font-size:.8rem;}
+  .out-of-stock{color:var(--stamp-red);font-size:.72rem;font-weight:600;margin-bottom:8px;}
+  .qty-stepper{display:flex;align-items:center;justify-content:space-between;background:var(--green-700);border-radius:9px;overflow:hidden;}
+  .qty-stepper button{background:none;border:none;color:#fff;font-size:1rem;padding:8px 12px;font-weight:700;}
+  .qty-stepper span{color:#fff;font-weight:700;font-size:.85rem;}
+  .empty-msg{color:var(--ink-soft);padding:20px 0;}
+
+  /* ---------- Drawer ---------- */
+  .drawer-overlay{position:fixed;inset:0;background:rgba(27,67,50,.45);display:none;z-index:150;}
+  .drawer-overlay.active{display:block;}
+  .drawer{position:fixed;top:0;right:-420px;width:min(400px,92vw);height:100vh;background:var(--paper);z-index:200;transition:right .25s ease;display:flex;flex-direction:column;}
+  .drawer.active{right:0;}
+  .drawer-header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line);}
+  .drawer-body{flex:1;overflow-y:auto;padding:14px 20px;}
+  .drawer-footer{padding:16px 20px;border-top:1px solid var(--line);}
+  .cart-line{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);}
+  .cart-line .thumb{width:48px;height:48px;border-radius:8px;background:var(--green-100);display:flex;align-items:center;justify-content:center;font-size:1.3rem;overflow:hidden;flex-shrink:0;}
+  .cart-line .thumb img{width:100%;height:100%;object-fit:cover;}
+  .cart-line .info{flex:1;}
+  .cart-line .info .name{font-size:.84rem;font-weight:600;}
+  .cart-line .info .price{font-size:.78rem;color:var(--ink-soft);}
+  .cart-line .stepper{display:flex;align-items:center;gap:8px;}
+  .cart-line .stepper button{width:24px;height:24px;border-radius:6px;border:1px solid var(--line);background:var(--paper);font-weight:700;}
+  .cart-line .remove{background:none;border:none;color:var(--stamp-red);font-size:.72rem;margin-top:4px;padding:0;}
+
+  /* ---------- Checkout modal ---------- */
+  .modal-overlay{position:fixed;inset:0;background:rgba(27,67,50,.45);display:none;align-items:center;justify-content:center;z-index:250;padding:16px;}
+  .modal-overlay.active{display:flex;}
+  .modal{background:var(--paper);border-radius:var(--radius);width:min(440px,100%);padding:26px 26px 22px;box-shadow:0 24px 70px rgba(0,0,0,.3);}
+  .modal h2{font-size:1.15rem;color:var(--green-900);margin-bottom:4px;}
+  .modal .modal-sub{color:var(--ink-soft);font-size:.82rem;margin-bottom:16px;}
+  .form-row{margin-bottom:12px;}
+  .form-row label{display:block;font-size:.78rem;font-weight:600;margin-bottom:5px;}
+  .form-row input,.form-row textarea{width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:.86rem;outline:none;background:var(--paper);color:var(--ink);}
+  .form-row input:focus,.form-row textarea:focus{border-color:var(--green-600);}
+  .order-summary{background:var(--green-100);border-radius:10px;padding:12px 14px;font-size:.82rem;margin-bottom:14px;}
+  .order-summary .row{display:flex;justify-content:space-between;margin-top:4px;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;}
+
+  .confirm-modal{text-align:center;}
+  .confirm-modal .check{font-size:2.4rem;margin-bottom:8px;}
+
+  /* ---------- Footer ---------- */
+  .site-footer{background:var(--green-900);color:#DCEEDD;margin-top:30px;}
+  .footer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:24px;padding:40px 20px;}
+  .footer-grid h4{color:#fff;margin-bottom:10px;font-size:.92rem;}
+  .footer-grid a{display:block;color:#B9D6BC;font-size:.84rem;padding:4px 0;}
+  .footer-bottom{border-top:1px solid rgba(255,255,255,.12);padding:14px 20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.78rem;color:#9FC3A3;}
+
+  .fab-stack{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:80;}
+  .fab{width:46px;height:46px;border-radius:50%;background:var(--green-700);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.1rem;border:none;box-shadow:0 6px 18px rgba(0,0,0,.2);}
+  .fab-whatsapp{background:#25D366;}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--green-900);color:#fff;padding:11px 20px;border-radius:10px;font-size:.85rem;opacity:0;transition:all .25s ease;z-index:300;box-shadow:0 10px 30px rgba(0,0,0,.25);}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+
+<header class="site-header">
+  <div class="container">
+    <a href="index.html" class="logo"><span class="logo-mark">A</span><span>Aasim Store</span></a>
+    <button class="location-pill">📍 Deliver to <strong>&nbsp;Coimbatore, 641001</strong></button>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="search" id="search-input" placeholder="Search for atta, dal, oil, milk...">
+      <div class="search-actions">
+        <button type="button" id="voice-search" title="Voice search">🎤</button>
+        <button type="button" id="barcode-scan" title="Scan barcode">📷</button>
+      </div>
+      <ul class="search-suggestions" id="search-suggestions"></ul>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" id="theme-toggle" title="Toggle dark mode">🌗</button>
+      <button class="header-icon-btn" id="wishlist-btn">❤️<span>Wishlist</span><span class="badge" id="wishlist-count">0</span></button>
+      <button class="header-icon-btn" id="open-cart">🛒<span>Cart</span><span class="badge" id="cart-count">0</span></button>
+      <a href="admin.html" class="header-icon-btn" title="Store admin">👤<span>Admin</span></a>
+    </div>
+  </div>
+</header>
+
+<nav class="category-nav" aria-label="Product categories">
+  <div class="container" id="category-nav"></div>
+</nav>
+
+<main id="main">
+  <section class="hero-slider">
+    <h1>Fresh groceries,<br>delivered in minutes.</h1>
+    <p>Free delivery above ₹499</p>
+    <a href="#all-products" class="btn btn-accent">Shop now</a>
+  </section>
+
+  <section class="section container">
+    <div class="section-head"><h2>Shop by category</h2></div>
+    <div class="chip-grid" id="chip-grid"></div>
+  </section>
+
+  <section class="section container">
+    <div class="section-head"><h2>Best sellers</h2></div>
+    <div class="product-grid" id="rail-bestsellers"></div>
+  </section>
+
+  <section class="section container" id="all-products">
+    <div class="section-head">
+      <h2 id="all-products-title">All products</h2>
+      <button class="btn btn-outline btn-sm" id="clear-filter" style="display:none;">Show all</button>
+    </div>
+    <div class="product-grid" id="rail-all"></div>
+  </section>
+
+  <section class="section container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;">
+    <div style="text-align:center;"><div style="font-size:32px;">⚡</div><strong>10-minute delivery</strong><p class="text-muted" style="font-size:.85rem;">On orders above ₹199</p></div>
+    <div style="text-align:center;"><div style="font-size:32px;">🌿</div><strong>Farm-fresh quality</strong><p class="text-muted" style="font-size:.85rem;">Sourced daily, checked twice</p></div>
+    <div style="text-align:center;"><div style="font-size:32px;">💳</div><strong>Secure payments</strong><p class="text-muted" style="font-size:.85rem;">UPI, cards, COD &amp; more</p></div>
+    <div style="text-align:center;"><div style="font-size:32px;">↩️</div><strong>Easy returns</strong><p class="text-muted" style="font-size:.85rem;">Hassle-free refunds</p></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div><h4>Aasim Store</h4><a href="#">About us</a><a href="#">Careers</a><a href="#">Contact us</a><a href="#">FAQ</a></div>
+    <div><h4>Customer service</h4><a href="#">Track your order</a><a href="#">Returns &amp; refunds</a><a href="#">Shipping policy</a><a href="#">Help centre</a></div>
+    <div><h4>Policies</h4><a href="#">Privacy policy</a><a href="#">Terms of use</a><a href="#">Refund policy</a></div>
+    <div><h4>Store team</h4><a href="admin.html">🔐 Admin dashboard</a></div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© 2026 Aasim Store. All rights reserved.</span>
+    <span>Made with 💚 in Coimbatore</span>
+  </div>
+</footer>
+
+<div class="drawer-overlay" id="cart-overlay"></div>
+<aside class="drawer" id="cart-drawer" aria-label="Shopping cart">
+  <div class="drawer-header">
+    <h3 style="margin:0;">Your Cart</h3>
+    <button class="btn-icon" id="close-cart" aria-label="Close cart">✕</button>
+  </div>
+  <div class="drawer-body" id="cart-body"></div>
+  <div class="drawer-footer">
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px;"><span>Subtotal</span><strong id="cart-subtotal">₹0</strong></div>
+    <button class="btn btn-primary" style="width:100%;" id="checkout-btn">Proceed to checkout</button>
+  </div>
+</aside>
+
+<!-- Checkout modal -->
+<div class="modal-overlay" id="checkout-overlay">
+  <div class="modal">
+    <h2>Checkout</h2>
+    <div class="modal-sub">Enter your details for delivery. Cash on delivery.</div>
+    <div class="order-summary" id="checkout-summary"></div>
+    <form id="checkout-form">
+      <div class="form-row"><label for="co-name">Full name</label><input type="text" id="co-name" required placeholder="Your name"></div>
+      <div class="form-row"><label for="co-phone">Phone number</label><input type="tel" id="co-phone" required placeholder="98765 43210"></div>
+      <div class="form-row"><label for="co-address">Delivery address</label><textarea id="co-address" rows="2" required placeholder="House no, street, area, Coimbatore"></textarea></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="checkout-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Place order</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Order confirmation modal -->
+<div class="modal-overlay" id="confirm-overlay">
+  <div class="modal confirm-modal">
+    <div class="check">✅</div>
+    <h2 id="confirm-title">Order placed!</h2>
+    <p class="text-muted" id="confirm-text"></p>
+    <div class="modal-actions" style="justify-content:center;">
+      <button class="btn btn-primary" id="confirm-close">Continue shopping</button>
+    </div>
+  </div>
+</div>
+
+<div class="fab-stack">
+  <a class="fab fab-whatsapp" href="https://wa.me/910000000000" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">📞</a>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- Shared storage keys (same as admin.html) ---------------- */
+  var LS_PRODUCTS = "aasim_admin_products";
+  var LS_ORDERS = "aasim_admin_orders";
+  var LS_CART = "aasim_store_cart";
+  var LS_WISHLIST = "aasim_store_wishlist";
+
+  var CATEGORY_LABELS = {
+    "atta-rice-dal":"Atta, Rice & Dal","oil-ghee":"Oil & Ghee","dairy-bread-eggs":"Dairy, Bread & Eggs",
+    "fruits-vegetables":"Fruits & Vegetables","snacks-beverages":"Snacks & Beverages",
+    "household-cleaning":"Household & Cleaning","personal-care":"Personal Care","baby-care":"Baby Care"
+  };
+  var CATEGORY_ICONS = {
+    "atta-rice-dal":"🌾","oil-ghee":"🫙","dairy-bread-eggs":"🥛","fruits-vegetables":"🥦",
+    "snacks-beverages":"🍟","household-cleaning":"🧽","personal-care":"🧴","baby-care":"🍼"
+  };
+
+  /* ---------------- Seed data — identical to admin.html so both pages agree on first run ---------------- */
+  function seedProducts(){
+    return [
+      {id:"p1", name:"Aashirvaad Atta, 5kg", price:249, mrp:279, category:"atta-rice-dal", stock:42, image:"", desc:"Whole wheat atta, stone-ground for soft rotis."},
+      {id:"p2", name:"Tata Sampann Toor Dal, 1kg", price:159, mrp:175, category:"atta-rice-dal", stock:30, image:"", desc:"Unpolished toor dal, rich in protein."},
+      {id:"p3", name:"Fortune Sunflower Oil, 1L", price:139, mrp:155, category:"oil-ghee", stock:60, image:"", desc:"Light, refined sunflower oil for everyday cooking."},
+      {id:"p4", name:"Amul Gold Milk, 500ml", price:33, mrp:33, category:"dairy-bread-eggs", stock:80, image:"", desc:"Full-cream, homogenised toned milk."},
+      {id:"p5", name:"Nendran Banana, 1kg", price:59, mrp:69, category:"fruits-vegetables", stock:25, image:"", desc:"Farm-fresh Kerala nendran bananas."},
+      {id:"p6", name:"Tomato, 1kg", price:29, mrp:35, category:"fruits-vegetables", stock:50, image:"", desc:"Locally sourced, hand-picked tomatoes."},
+      {id:"p7", name:"Lays Classic Salted, 52g", price:20, mrp:20, category:"snacks-beverages", stock:100, image:"", desc:"Crispy potato chips, classic salted."},
+      {id:"p8", name:"Vim Dishwash Bar, 200g", price:22, mrp:25, category:"household-cleaning", stock:70, image:"", desc:"Grease-cutting dishwash bar."}
+    ];
+  }
+
+  /* ---------------- Storage helpers ---------------- */
+  function load(key, fallback){
+    try{ var raw = localStorage.getItem(key); if(!raw) return fallback; return JSON.parse(raw); }
+    catch(e){ return fallback; }
+  }
+  function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+
+  var products = load(LS_PRODUCTS, null);
+  if(!products){ products = seedProducts(); save(LS_PRODUCTS, products); }
+  var orders = load(LS_ORDERS, []);
+  var cart = load(LS_CART, []);
+  var wishlist = load(LS_WISHLIST, []);
+  var activeCategory = null;
+
+  /* ---------------- Toast ---------------- */
+  var toastEl = document.getElementById("toast");
+  var toastTimer;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2200);
+  }
+
+  function money(n){ return "₹" + Number(n).toLocaleString("en-IN"); }
+
+  /* ---------------- Category nav + chips ---------------- */
+  function renderCategoryUI(){
+    var nav = document.getElementById("category-nav");
+    var chips = document.getElementById("chip-grid");
+    var cats = Object.keys(CATEGORY_LABELS);
+    nav.innerHTML = '<button data-cat="all" class="'+(activeCategory===null?'active':'')+'">All</button>' +
+      cats.map(function(c){ return '<button data-cat="'+c+'" class="'+(activeCategory===c?'active':'')+'">'+CATEGORY_LABELS[c]+'</button>'; }).join("");
+    chips.innerHTML = cats.map(function(c){
+      return '<a class="chip-card" href="#all-products" data-cat="'+c+'"><div class="chip-icon">'+CATEGORY_ICONS[c]+'</div><span>'+CATEGORY_LABELS[c]+'</span></a>';
+    }).join("");
+    nav.querySelectorAll("[data-cat]").forEach(function(b){ b.addEventListener("click", function(){ filterCategory(b.getAttribute("data-cat")); }); });
+    chips.querySelectorAll("[data-cat]").forEach(function(b){ b.addEventListener("click", function(e){ e.preventDefault(); filterCategory(b.getAttribute("data-cat")); document.getElementById("all-products").scrollIntoView({behavior:"smooth"}); }); });
+  }
+
+  function filterCategory(cat){
+    activeCategory = (cat === "all") ? null : cat;
+    document.getElementById("clear-filter").style.display = activeCategory ? "inline-flex" : "none";
+    renderCategoryUI();
+    renderAllProducts();
+  }
+  document.getElementById("clear-filter").addEventListener("click", function(){ filterCategory("all"); });
+
+  /* ---------------- Product cards ---------------- */
+  function productCard(p){
+    var qty = cartQty(p.id);
+    var thumb = p.image ? '<img src="'+p.image+'" alt="">' : (CATEGORY_ICONS[p.category] || "🛒");
+    var inWishlist = wishlist.indexOf(p.id) !== -1;
+    var priceHtml = money(p.price) + (p.mrp && p.mrp > p.price ? ' <s>'+money(p.mrp)+'</s>' : '');
+    var actionHtml;
+    if(p.stock <= 0){
+      actionHtml = '<div class="out-of-stock">Out of stock</div><button class="btn btn-outline btn-sm" disabled style="width:100%;">Unavailable</button>';
+    }else if(qty > 0){
+      actionHtml = '<div class="qty-stepper"><button data-action="dec" data-id="'+p.id+'">−</button><span>'+qty+'</span><button data-action="inc" data-id="'+p.id+'">+</button></div>';
+    }else{
+      actionHtml = '<button class="btn btn-primary btn-sm" style="width:100%;" data-action="add-cart" data-id="'+p.id+'">Add to cart</button>';
+    }
+    return (
+      '<div class="product-card" data-pid="'+p.id+'">' +
+        '<button class="wishlist-btn" data-action="wishlist" data-id="'+p.id+'">'+(inWishlist ? '❤️' : '🤍')+'</button>' +
+        '<div class="product-img">'+thumb+'</div>' +
+        '<div class="product-cat">'+(CATEGORY_LABELS[p.category] || p.category)+'</div>' +
+        '<div class="product-name">'+p.name+'</div>' +
+        '<div class="product-price">'+priceHtml+'</div>' +
+        actionHtml +
+      '</div>'
+    );
+  }
+
+  function renderBestSellers(){
+    var el = document.getElementById("rail-bestsellers");
+    var list = products.slice(0, 4);
+    el.innerHTML = list.length ? list.map(productCard).join("") : '<p class="empty-msg">No products yet — add some from the admin dashboard.</p>';
+  }
+
+  function renderAllProducts(){
+    var el = document.getElementById("rail-all");
+    var title = document.getElementById("all-products-title");
+    var list = products;
+    if(activeCategory){
+      list = products.filter(function(p){ return p.category === activeCategory; });
+      title.textContent = CATEGORY_LABELS[activeCategory];
+    }else{
+      title.textContent = "All products";
+    }
+    el.innerHTML = list.length ? list.map(productCard).join("") : '<p class="empty-msg">No products found in this category.</p>';
+  }
+
+  function renderProducts(){ renderCategoryUI(); renderBestSellers(); renderAllProducts(); }
+
+  /* ---------------- Cart ---------------- */
+  function cartQty(pid){ var line = cart.find(function(c){ return c.id === pid; }); return line ? line.qty : 0; }
+
+  function addToCart(pid){
+    var p = products.find(function(p){ return p.id === pid; });
+    if(!p || p.stock <= 0) return;
+    var line = cart.find(function(c){ return c.id === pid; });
+    if(line){ if(line.qty < p.stock) line.qty++; }
+    else{ cart.push({id:p.id, qty:1}); }
+    save(LS_CART, cart);
+    toast(p.name + " added to cart.");
+    refreshCartUI();
+  }
+  function decrementCart(pid){
+    var line = cart.find(function(c){ return c.id === pid; });
+    if(!line) return;
+    line.qty--;
+    if(line.qty <= 0) cart = cart.filter(function(c){ return c.id !== pid; });
+    save(LS_CART, cart);
+    refreshCartUI();
+  }
+  function removeFromCart(pid){
+    cart = cart.filter(function(c){ return c.id !== pid; });
+    save(LS_CART, cart);
+    refreshCartUI();
+  }
+
+  function cartTotal(){
+    return cart.reduce(function(sum, c){
+      var p = products.find(function(p){ return p.id === c.id; });
+      return sum + (p ? p.price * c.qty : 0);
+    }, 0);
+  }
+  function cartCount(){ return cart.reduce(function(s,c){ return s + c.qty; }, 0); }
+
+  function renderCartDrawer(){
+    var body = document.getElementById("cart-body");
+    if(cart.length === 0){
+      body.innerHTML = '<p class="empty-msg">Your cart is empty. Start adding products!</p>';
+    }else{
+      body.innerHTML = cart.map(function(c){
+        var p = products.find(function(p){ return p.id === c.id; });
+        if(!p) return "";
+        var thumb = p.image ? '<img src="'+p.image+'" alt="">' : (CATEGORY_ICONS[p.category] || "🛒");
+        return (
+          '<div class="cart-line">' +
+            '<div class="thumb">'+thumb+'</div>' +
+            '<div class="info">' +
+              '<div class="name">'+p.name+'</div>' +
+              '<div class="price">'+money(p.price)+' × '+c.qty+'</div>' +
+              '<button class="remove" data-action="remove-cart" data-id="'+p.id+'">Remove</button>' +
+            '</div>' +
+            '<div class="stepper">' +
+              '<button data-action="dec" data-id="'+p.id+'">−</button>' +
+              '<span>'+c.qty+'</span>' +
+              '<button data-action="inc" data-id="'+p.id+'">+</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+    document.getElementById("cart-subtotal").textContent = money(cartTotal());
+  }
+
+  function refreshCartUI(){
+    document.getElementById("cart-count").textContent = cartCount();
+    renderCartDrawer();
+    renderAllProducts();
+    renderBestSellers();
+  }
+
+  /* Cart drawer open/close */
+  var cartDrawer = document.getElementById("cart-drawer");
+  var cartOverlay = document.getElementById("cart-overlay");
+  function openCart(){ cartDrawer.classList.add("active"); cartOverlay.classList.add("active"); }
+  function closeCartFn(){ cartDrawer.classList.remove("active"); cartOverlay.classList.remove("active"); }
+  document.getElementById("open-cart").addEventListener("click", openCart);
+  document.getElementById("close-cart").addEventListener("click", closeCartFn);
+  cartOverlay.addEventListener("click", closeCartFn);
+
+  /* Delegated click handling for add/inc/dec/remove/wishlist */
+  document.addEventListener("click", function(e){
+    var addBtn = e.target.closest("[data-action='add-cart']");
+    if(addBtn){ addToCart(addBtn.getAttribute("data-id")); return; }
+    var incBtn = e.target.closest("[data-action='inc']");
+    if(incBtn){ addToCart(incBtn.getAttribute("data-id")); return; }
+    var decBtn = e.target.closest("[data-action='dec']");
+    if(decBtn){ decrementCart(decBtn.getAttribute("data-id")); return; }
+    var remBtn = e.target.closest("[data-action='remove-cart']");
+    if(remBtn){ removeFromCart(remBtn.getAttribute("data-id")); return; }
+    var wishBtn = e.target.closest("[data-action='wishlist']");
+    if(wishBtn){
+      var id = wishBtn.getAttribute("data-id");
+      var idx = wishlist.indexOf(id);
+      if(idx === -1){ wishlist.push(id); toast("Added to wishlist."); } else { wishlist.splice(idx,1); toast("Removed from wishlist."); }
+      save(LS_WISHLIST, wishlist);
+      document.getElementById("wishlist-count").textContent = wishlist.length;
+      renderAllProducts(); renderBestSellers();
+    }
+  });
+
+  /* ---------------- Search ---------------- */
+  var searchInput = document.getElementById("search-input");
+  var suggestionsEl = document.getElementById("search-suggestions");
+  searchInput.addEventListener("input", function(){
+    var q = searchInput.value.trim().toLowerCase();
+    if(!q){ suggestionsEl.classList.remove("show"); suggestionsEl.innerHTML=""; return; }
+    var matches = products.filter(function(p){ return p.name.toLowerCase().indexOf(q) !== -1; }).slice(0,6);
+    if(matches.length === 0){ suggestionsEl.innerHTML = '<li class="text-muted">No matches</li>'; }
+    else{ suggestionsEl.innerHTML = matches.map(function(p){ return '<li data-id="'+p.id+'">'+p.name+' — '+money(p.price)+'</li>'; }).join(""); }
+    suggestionsEl.classList.add("show");
+  });
+  suggestionsEl.addEventListener("click", function(e){
+    var li = e.target.closest("li[data-id]");
+    if(!li) return;
+    var card = document.querySelector('.product-card[data-pid="'+li.getAttribute("data-id")+'"]');
+    suggestionsEl.classList.remove("show");
+    searchInput.value = "";
+    if(card){ document.getElementById("all-products").scrollIntoView({behavior:"smooth"}); }
+  });
+  document.addEventListener("click", function(e){
+    if(!e.target.closest(".search-bar")) suggestionsEl.classList.remove("show");
+  });
+  document.getElementById("voice-search").addEventListener("click", function(){ toast("Voice search coming soon."); });
+  document.getElementById("barcode-scan").addEventListener("click", function(){ toast("Barcode scan coming soon."); });
+
+  /* ---------------- Theme toggle ---------------- */
+  document.getElementById("theme-toggle").addEventListener("click", function(){ document.body.classList.toggle("dark"); });
+
+  /* ---------------- Checkout ---------------- */
+  var checkoutOverlay = document.getElementById("checkout-overlay");
+  var confirmOverlay = document.getElementById("confirm-overlay");
+
+  document.getElementById("checkout-btn").addEventListener("click", function(){
+    if(cart.length === 0){ toast("Your cart is empty."); return; }
+    var summary = document.getElementById("checkout-summary");
+    var itemsHtml = cart.map(function(c){
+      var p = products.find(function(p){ return p.id === c.id; });
+      return '<div class="row"><span>'+c.qty+'× '+(p?p.name:"")+'</span><span>'+money((p?p.price:0)*c.qty)+'</span></div>';
+    }).join("");
+    summary.innerHTML = itemsHtml + '<div class="row" style="font-weight:700;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;"><span>Total</span><span>'+money(cartTotal())+'</span></div>';
+    closeCartFn();
+    checkoutOverlay.classList.add("active");
+  });
+  document.getElementById("checkout-cancel").addEventListener("click", function(){ checkoutOverlay.classList.remove("active"); });
+  checkoutOverlay.addEventListener("click", function(e){ if(e.target === checkoutOverlay) checkoutOverlay.classList.remove("active"); });
+
+  function nextOrderId(){
+    var max = 10230;
+    orders.forEach(function(o){
+      var n = parseInt(String(o.id).replace(/\D/g,""), 10);
+      if(!isNaN(n) && n > max) max = n;
+    });
+    return "AS" + (max + 1);
+  }
+
+  document.getElementById("checkout-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = document.getElementById("co-name").value.trim();
+    var phone = document.getElementById("co-phone").value.trim();
+    var address = document.getElementById("co-address").value.trim();
+    if(!name || !phone || !address) return;
+
+    var items = cart.map(function(c){
+      var p = products.find(function(p){ return p.id === c.id; });
+      return {name: p ? p.name : "Item", qty: c.qty, price: p ? p.price : 0};
+    });
+    var total = cartTotal();
+    var order = {
+      id: nextOrderId(),
+      customer: {name: name, phone: phone, address: address},
+      items: items,
+      total: total,
+      status: "new",
+      placedAt: new Date().toISOString()
+    };
+
+    // reduce stock
+    cart.forEach(function(c){
+      var p = products.find(function(p){ return p.id === c.id; });
+      if(p) p.stock = Math.max(0, p.stock - c.qty);
+    });
+    save(LS_PRODUCTS, products);
+
+    orders = load(LS_ORDERS, []);
+    orders.unshift(order);
+    save(LS_ORDERS, orders);
+
+    cart = [];
+    save(LS_CART, cart);
+
+    checkoutOverlay.classList.remove("active");
+    document.getElementById("checkout-form").reset();
+    document.getElementById("confirm-text").textContent = "Order #" + order.id + " has been placed and sent to the store. Total: " + money(total) + ". You'll pay cash on delivery.";
+    confirmOverlay.classList.add("active");
+
+    refreshCartUI();
+  });
+  document.getElementById("confirm-close").addEventListener("click", function(){ confirmOverlay.classList.remove("active"); });
+
+  /* ---------------- Cross-tab sync (so admin ⇄ storefront stay in sync) ---------------- */
+  window.addEventListener("storage", function(e){
+    if(e.key === LS_PRODUCTS){
+      products = load(LS_PRODUCTS, []);
+      renderProducts();
+      refreshCartUI();
+    }
+    if(e.key === LS_ORDERS){
+      orders = load(LS_ORDERS, []);
+    }
+  });
+
+  /* ---------------- Init ---------------- */
+  document.getElementById("wishlist-count").textContent = wishlist.length;
+  document.getElementById("cart-count").textContent = cartCount();
+  renderProducts();
+  renderCartDrawer();
+})();
+</script>
+</body>
+</html>

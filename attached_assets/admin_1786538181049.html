@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Aasim Store</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green-900:#1B4332;
+    --green-700:#2E7D32;
+    --green-600:#3C8F41;
+    --green-100:#E8F3E9;
+    --cream:#FBF9F4;
+    --paper:#FFFFFF;
+    --amber:#E08E1D;
+    --amber-dark:#B76E0F;
+    --stamp-red:#C1440E;
+    --ink:#1F2A22;
+    --ink-soft:#5B6B5E;
+    --line:#E1DED2;
+    --shadow:0 1px 2px rgba(31,42,34,.06), 0 8px 24px rgba(31,42,34,.06);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.brand-mark,.stat-num{font-family:'Fraunces',serif;}
+  button{font-family:inherit;cursor:pointer;}
+  input,select,textarea{font-family:inherit;}
+  a{color:inherit;}
+
+  /* ---------- Gate ---------- */
+  #gate{
+    position:fixed;inset:0;background:var(--green-900);
+    display:flex;align-items:center;justify-content:center;z-index:999;
+    background-image:radial-gradient(circle at 20% 20%, rgba(255,255,255,.05), transparent 40%),
+                      radial-gradient(circle at 85% 75%, rgba(255,255,255,.06), transparent 45%);
+  }
+  .gate-card{
+    background:var(--paper);border-radius:var(--radius);padding:40px 36px;
+    width:min(360px,88vw);box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:center;
+  }
+  .gate-card .brand-mark{font-size:1.6rem;color:var(--green-700);margin-bottom:4px;}
+  .gate-card p{color:var(--ink-soft);font-size:.85rem;margin:0 0 20px;}
+  .gate-card input{
+    width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);
+    font-size:.95rem;margin-bottom:12px;outline:none;
+  }
+  .gate-card input:focus{border-color:var(--green-600);}
+  .gate-card button{
+    width:100%;padding:12px 14px;border-radius:10px;border:none;
+    background:var(--green-700);color:#fff;font-weight:600;font-size:.95rem;
+  }
+  .gate-card button:hover{background:var(--green-900);}
+  .gate-error{color:var(--stamp-red);font-size:.8rem;height:16px;margin-top:2px;}
+  .gate-hint{margin-top:18px;font-size:.72rem;color:#9AA79C;}
+
+  /* ---------- Shell ---------- */
+  #shell{display:none;min-height:100vh;grid-template-columns:230px 1fr;}
+  #shell.active{display:grid;}
+
+  .sidebar{
+    background:var(--green-900);color:#EFF6EF;padding:22px 16px;
+    display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;
+  }
+  .sidebar .brand-mark{color:#fff;font-size:1.25rem;display:flex;align-items:center;gap:8px;margin:0 6px 22px;}
+  .sidebar .brand-mark .dot{width:10px;height:10px;border-radius:50%;background:var(--amber);display:inline-block;}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;
+    color:#CFE3D1;text-decoration:none;font-size:.88rem;font-weight:500;border:none;background:none;
+    width:100%;text-align:left;
+  }
+  .nav-item:hover{background:rgba(255,255,255,.06);color:#fff;}
+  .nav-item.active{background:var(--green-700);color:#fff;}
+  .nav-item .count{
+    margin-left:auto;background:rgba(255,255,255,.14);border-radius:999px;
+    padding:1px 8px;font-size:.72rem;font-weight:700;
+  }
+  .nav-item.active .count{background:rgba(255,255,255,.25);}
+  .sidebar-foot{margin-top:auto;padding:12px 6px 4px;border-top:1px solid rgba(255,255,255,.12);}
+  .sidebar-foot button{
+    width:100%;background:none;border:1px solid rgba(255,255,255,.25);color:#EFF6EF;
+    padding:9px;border-radius:9px;font-size:.82rem;
+  }
+  .sidebar-foot button:hover{background:rgba(255,255,255,.08);}
+
+  .main{padding:26px 34px 60px;overflow-x:hidden;}
+  .topbar{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px;}
+  .topbar h1{font-size:1.5rem;margin:0;color:var(--green-900);}
+  .topbar .sub{color:var(--ink-soft);font-size:.85rem;}
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* ---------- Stat cards ---------- */
+  .stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:28px;}
+  .stat-card{
+    background:var(--paper);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);
+    border-left:4px solid var(--green-600);
+  }
+  .stat-card.amber{border-left-color:var(--amber);}
+  .stat-card.red{border-left-color:var(--stamp-red);}
+  .stat-card .label{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);font-weight:600;}
+  .stat-card .stat-num{font-size:1.9rem;color:var(--green-900);line-height:1.2;margin-top:2px;}
+
+  /* ---------- Cards / sections ---------- */
+  .panel{background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:20px;}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+  .panel-head h2{font-size:1.1rem;margin:0;color:var(--green-900);}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;border:none;border-radius:9px;
+    padding:9px 16px;font-size:.85rem;font-weight:600;
+  }
+  .btn-primary{background:var(--green-700);color:#fff;}
+  .btn-primary:hover{background:var(--green-900);}
+  .btn-amber{background:var(--amber);color:#3A2600;}
+  .btn-amber:hover{background:var(--amber-dark);color:#fff;}
+  .btn-ghost{background:var(--green-100);color:var(--green-900);}
+  .btn-ghost:hover{background:#DCEEDD;}
+  .btn-outline{background:none;border:1.4px solid var(--line);color:var(--ink);}
+  .btn-outline:hover{border-color:var(--green-600);color:var(--green-700);}
+  .btn-danger{background:#FCE9E2;color:var(--stamp-red);}
+  .btn-danger:hover{background:#F8D2C3;}
+  .btn-sm{padding:6px 12px;font-size:.76rem;}
+
+  /* ---------- Table ---------- */
+  table{width:100%;border-collapse:collapse;font-size:.86rem;}
+  thead th{
+    text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--ink-soft);border-bottom:1.5px solid var(--line);padding:0 10px 10px;font-weight:700;
+  }
+  tbody td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:none;}
+  .prod-thumb{
+    width:42px;height:42px;border-radius:9px;object-fit:cover;background:var(--green-100);
+    display:inline-block;vertical-align:middle;
+  }
+  .prod-name{font-weight:600;color:var(--ink);}
+  .prod-cat{font-size:.74rem;color:var(--ink-soft);}
+  .cell-flex{display:flex;align-items:center;gap:10px;}
+  .empty-row td{text-align:center;color:var(--ink-soft);padding:34px 10px;}
+
+  /* ---------- Tabs (orders) ---------- */
+  .tabs{display:flex;gap:6px;background:var(--green-100);padding:5px;border-radius:11px;width:max-content;}
+  .tab-btn{border:none;background:none;padding:8px 16px;border-radius:8px;font-size:.82rem;font-weight:600;color:var(--green-900);}
+  .tab-btn.active{background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.12);}
+
+  /* ---------- Order crate-tag cards ---------- */
+  .order-list{display:flex;flex-direction:column;gap:14px;}
+  .order-tag{
+    position:relative;background:var(--paper);border:1.5px dashed var(--line);border-radius:12px;
+    padding:16px 18px 16px 26px;display:grid;grid-template-columns:1fr auto;gap:10px 20px;align-items:start;
+  }
+  .order-tag::before{
+    content:"";position:absolute;left:10px;top:50%;transform:translateY(-50%);
+    width:9px;height:9px;border-radius:50%;background:var(--cream);border:1.5px solid var(--line);
+  }
+  .order-id{font-family:'Fraunces',serif;font-weight:700;color:var(--green-900);font-size:1.02rem;}
+  .order-meta{font-size:.78rem;color:var(--ink-soft);margin-top:2px;}
+  .order-items{margin-top:8px;font-size:.82rem;color:var(--ink);}
+  .order-items span{color:var(--ink-soft);}
+  .order-total{font-weight:700;color:var(--green-900);margin-top:8px;font-size:.92rem;}
+  .stamp{
+    justify-self:end;font-family:'Fraunces',serif;font-weight:700;font-size:.72rem;
+    text-transform:uppercase;letter-spacing:.05em;border:2px solid currentColor;border-radius:7px;
+    padding:4px 10px;transform:rotate(4deg);white-space:nowrap;
+  }
+  .stamp.new{color:var(--stamp-red);}
+  .stamp.pending{color:var(--amber-dark);}
+  .stamp.packed{color:var(--green-700);}
+  .stamp.out_for_delivery{color:#2A6F97;}
+  .stamp.delivered{color:var(--ink-soft);}
+  .stamp.cancelled{color:#999;text-decoration:line-through;}
+  .order-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(27,67,50,.45);display:none;
+    align-items:flex-start;justify-content:center;padding:5vh 16px;z-index:200;overflow:auto;
+  }
+  .modal-overlay.active{display:flex;}
+  .modal{background:var(--paper);border-radius:var(--radius);width:min(560px,100%);padding:26px 28px 28px;box-shadow:0 24px 70px rgba(0,0,0,.3);}
+  .modal h2{margin:0 0 4px;font-size:1.2rem;color:var(--green-900);}
+  .modal .modal-sub{color:var(--ink-soft);font-size:.82rem;margin-bottom:18px;}
+  .form-row{margin-bottom:14px;}
+  .form-row label{display:block;font-size:.78rem;font-weight:600;color:var(--ink);margin-bottom:5px;}
+  .form-row input, .form-row select, .form-row textarea{
+    width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:.88rem;outline:none;
+  }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus{border-color:var(--green-600);}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;}
+  .img-preview-row{display:flex;align-items:center;gap:14px;}
+  .img-preview{
+    width:64px;height:64px;border-radius:10px;background:var(--green-100);object-fit:cover;
+    border:1px dashed var(--line);
+  }
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;}
+  .field-hint{font-size:.72rem;color:var(--ink-soft);margin-top:4px;}
+
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--green-900);color:#fff;padding:11px 20px;border-radius:10px;font-size:.85rem;
+    opacity:0;transition:all .25s ease;z-index:300;box-shadow:0 10px 30px rgba(0,0,0,.25);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  @media (max-width:820px){
+    #shell.active{grid-template-columns:1fr;}
+    .sidebar{
+      position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;flex-direction:row;
+      overflow-x:auto;padding:10px;z-index:50;
+    }
+    .sidebar .brand-mark, .sidebar-foot{display:none;}
+    .nav-item{flex-direction:column;font-size:.66rem;gap:3px;padding:8px 10px;white-space:nowrap;}
+    .nav-item .count{margin-left:0;}
+    .main{padding:20px 16px 90px;}
+    .form-grid{grid-template-columns:1fr;}
+    .order-tag{grid-template-columns:1fr;}
+    .stamp{justify-self:start;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN GATE ============ -->
+<div id="gate">
+  <div class="gate-card">
+    <div class="brand-mark">🌾 Aasim Store</div>
+    <p>Admin access only. Enter the store password to continue.</p>
+    <input type="password" id="gate-pass" placeholder="Admin password" autocomplete="current-password">
+    <div class="gate-error" id="gate-error"></div>
+    <button id="gate-submit">Sign in</button>
+    <div class="gate-hint">Demo lock only — for a live store, protect this page with real server-side authentication.</div>
+  </div>
+</div>
+
+<!-- ============ ADMIN SHELL ============ -->
+<div id="shell">
+  <aside class="sidebar">
+    <div class="brand-mark"><span class="dot"></span> Aasim Admin</div>
+    <button class="nav-item active" data-nav="dashboard">📊 Dashboard</button>
+    <button class="nav-item" data-nav="products">🧺 Products <span class="count" id="nav-count-products">0</span></button>
+    <button class="nav-item" data-nav="new-orders">🆕 New orders <span class="count" id="nav-count-new">0</span></button>
+    <button class="nav-item" data-nav="pending-orders">⏳ Pending orders <span class="count" id="nav-count-pending">0</span></button>
+    <button class="nav-item" data-nav="all-orders">📦 All orders</button>
+    <a class="nav-item" href="index.html" style="margin-top:8px;">🏪 View store</a>
+    <div class="sidebar-foot"><button id="logout-btn">Log out</button></div>
+  </aside>
+
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <div class="topbar">
+        <div><h1>Dashboard</h1><div class="sub">A quick look at today's store activity.</div></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-card red"><div class="label">New orders</div><div class="stat-num" id="stat-new">0</div></div>
+        <div class="stat-card amber"><div class="label">Pending orders</div><div class="stat-num" id="stat-pending">0</div></div>
+        <div class="stat-card"><div class="label">Products listed</div><div class="stat-num" id="stat-products">0</div></div>
+        <div class="stat-card"><div class="label">Revenue today</div><div class="stat-num" id="stat-revenue">₹0</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Latest orders</h2><button class="btn btn-ghost btn-sm" data-nav="all-orders">View all</button></div>
+        <div class="order-list" id="dash-recent-orders"></div>
+      </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="view" id="view-products">
+      <div class="topbar">
+        <div><h1>Products</h1><div class="sub">Add, edit and manage what's for sale.</div></div>
+        <button class="btn btn-primary" id="open-add-product">+ Add product</button>
+      </div>
+      <div class="panel">
+        <table>
+          <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr></thead>
+          <tbody id="product-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- NEW ORDERS -->
+    <section class="view" id="view-new-orders">
+      <div class="topbar"><div><h1>New orders</h1><div class="sub">Just placed — confirm to start preparing.</div></div></div>
+      <div class="panel"><div class="order-list" id="new-orders-list"></div></div>
+    </section>
+
+    <!-- PENDING ORDERS -->
+    <section class="view" id="view-pending-orders">
+      <div class="topbar"><div><h1>Pending orders</h1><div class="sub">Confirmed and being prepared for delivery.</div></div></div>
+      <div class="panel"><div class="order-list" id="pending-orders-list"></div></div>
+    </section>
+
+    <!-- ALL ORDERS -->
+    <section class="view" id="view-all-orders">
+      <div class="topbar"><div><h1>All orders</h1><div class="sub">Full order history, every status.</div></div></div>
+      <div class="panel">
+        <div class="tabs" id="all-orders-tabs">
+          <button class="tab-btn active" data-status="all">All</button>
+          <button class="tab-btn" data-status="new">New</button>
+          <button class="tab-btn" data-status="pending">Pending</button>
+          <button class="tab-btn" data-status="packed">Packed</button>
+          <button class="tab-btn" data-status="out_for_delivery">Out for delivery</button>
+          <button class="tab-btn" data-status="delivered">Delivered</button>
+          <button class="tab-btn" data-status="cancelled">Cancelled</button>
+        </div>
+        <div class="order-list" id="all-orders-list" style="margin-top:16px;"></div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- ============ ADD/EDIT PRODUCT MODAL ============ -->
+<div class="modal-overlay" id="product-modal-overlay">
+  <div class="modal">
+    <h2 id="product-modal-title">Add product</h2>
+    <div class="modal-sub">Fill in the details customers will see on the storefront.</div>
+    <form id="product-form">
+      <input type="hidden" id="pf-id">
+      <div class="form-row">
+        <label for="pf-name">Product name</label>
+        <input type="text" id="pf-name" required placeholder="e.g. Tata Sampann Toor Dal, 1kg">
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label for="pf-price">Price (₹)</label>
+          <input type="number" id="pf-price" min="0" step="0.01" required placeholder="129">
+        </div>
+        <div class="form-row">
+          <label for="pf-mrp">MRP (₹, optional)</label>
+          <input type="number" id="pf-mrp" min="0" step="0.01" placeholder="149">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label for="pf-category">Category</label>
+          <select id="pf-category">
+            <option value="atta-rice-dal">Atta, Rice &amp; Dal</option>
+            <option value="oil-ghee">Oil &amp; Ghee</option>
+            <option value="dairy-bread-eggs">Dairy, Bread &amp; Eggs</option>
+            <option value="fruits-vegetables">Fruits &amp; Vegetables</option>
+            <option value="snacks-beverages">Snacks &amp; Beverages</option>
+            <option value="household-cleaning">Household &amp; Cleaning</option>
+            <option value="personal-care">Personal Care</option>
+            <option value="baby-care">Baby Care</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="pf-stock">Stock (units)</label>
+          <input type="number" id="pf-stock" min="0" step="1" required placeholder="50">
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="pf-image">Product image</label>
+        <div class="img-preview-row">
+          <img id="pf-image-preview" class="img-preview" alt="">
+          <input type="file" id="pf-image-file" accept="image/*">
+        </div>
+        <div class="field-hint">Or paste an image URL instead:</div>
+        <input type="text" id="pf-image-url" placeholder="https://..." style="margin-top:6px;">
+      </div>
+      <div class="form-row">
+        <label for="pf-desc">Description</label>
+        <textarea id="pf-desc" rows="3" placeholder="Short description customers will see on the product page"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="product-modal-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="product-modal-save">Save product</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- Config ---------------- */
+  var ADMIN_PASSWORD = "aasim2026"; // demo only — replace with real auth on a real backend
+  var LS_PRODUCTS = "aasim_admin_products";
+  var LS_ORDERS = "aasim_admin_orders";
+  var LS_SESSION = "aasim_admin_session";
+
+  var CATEGORY_LABELS = {
+    "atta-rice-dal":"Atta, Rice & Dal","oil-ghee":"Oil & Ghee","dairy-bread-eggs":"Dairy, Bread & Eggs",
+    "fruits-vegetables":"Fruits & Vegetables","snacks-beverages":"Snacks & Beverages",
+    "household-cleaning":"Household & Cleaning","personal-care":"Personal Care","baby-care":"Baby Care"
+  };
+
+  var STATUS_LABELS = {
+    new:"New", pending:"Pending", packed:"Packed", out_for_delivery:"Out for delivery",
+    delivered:"Delivered", cancelled:"Cancelled"
+  };
+
+  /* ---------------- Seed data (first run only) ---------------- */
+  function seedProducts(){
+    return [
+      {id:"p1", name:"Aashirvaad Atta, 5kg", price:249, mrp:279, category:"atta-rice-dal", stock:42, image:"", desc:"Whole wheat atta, stone-ground for soft rotis."},
+      {id:"p2", name:"Tata Sampann Toor Dal, 1kg", price:159, mrp:175, category:"atta-rice-dal", stock:30, image:"", desc:"Unpolished toor dal, rich in protein."},
+      {id:"p3", name:"Fortune Sunflower Oil, 1L", price:139, mrp:155, category:"oil-ghee", stock:60, image:"", desc:"Light, refined sunflower oil for everyday cooking."},
+      {id:"p4", name:"Amul Gold Milk, 500ml", price:33, mrp:33, category:"dairy-bread-eggs", stock:80, image:"", desc:"Full-cream, homogenised toned milk."},
+      {id:"p5", name:"Nendran Banana, 1kg", price:59, mrp:69, category:"fruits-vegetables", stock:25, image:"", desc:"Farm-fresh Kerala nendran bananas."},
+      {id:"p6", name:"Tomato, 1kg", price:29, mrp:35, category:"fruits-vegetables", stock:50, image:"", desc:"Locally sourced, hand-picked tomatoes."},
+      {id:"p7", name:"Lays Classic Salted, 52g", price:20, mrp:20, category:"snacks-beverages", stock:100, image:"", desc:"Crispy potato chips, classic salted."},
+      {id:"p8", name:"Vim Dishwash Bar, 200g", price:22, mrp:25, category:"household-cleaning", stock:70, image:"", desc:"Grease-cutting dishwash bar."}
+    ];
+  }
+
+  function seedOrders(){
+    var now = Date.now();
+    function mins(n){ return new Date(now - n*60000).toISOString(); }
+    return [
+      {id:"AS10231", customer:{name:"Priya Ramesh", phone:"98765 43210", address:"12 Race Course Rd, Coimbatore"},
+        items:[{name:"Aashirvaad Atta, 5kg",qty:1,price:249},{name:"Amul Gold Milk, 500ml",qty:2,price:33}],
+        total:315, status:"new", placedAt: mins(4)},
+      {id:"AS10230", customer:{name:"Karthik S", phone:"90000 11223", address:"45 RS Puram, Coimbatore"},
+        items:[{name:"Tomato, 1kg",qty:2,price:29},{name:"Nendran Banana, 1kg",qty:1,price:59}],
+        total:117, status:"new", placedAt: mins(12)},
+      {id:"AS10229", customer:{name:"Fathima N", phone:"91234 56780", address:"9 Gandhipuram, Coimbatore"},
+        items:[{name:"Fortune Sunflower Oil, 1L",qty:1,price:139},{name:"Lays Classic Salted, 52g",qty:3,price:20}],
+        total:199, status:"pending", placedAt: mins(40)},
+      {id:"AS10228", customer:{name:"Arjun Kumar", phone:"99887 76655", address:"3 Peelamedu, Coimbatore"},
+        items:[{name:"Tata Sampann Toor Dal, 1kg",qty:2,price:159}],
+        total:318, status:"pending", placedAt: mins(75)},
+      {id:"AS10227", customer:{name:"Meena V", phone:"97865 43120", address:"78 Saibaba Colony, Coimbatore"},
+        items:[{name:"Vim Dishwash Bar, 200g",qty:2,price:22}],
+        total:44, status:"packed", placedAt: mins(150)},
+      {id:"AS10226", customer:{name:"Ravi Shankar", phone:"90123 45678", address:"22 Ganapathy, Coimbatore"},
+        items:[{name:"Amul Gold Milk, 500ml",qty:4,price:33}],
+        total:132, status:"delivered", placedAt: mins(400)}
+    ];
+  }
+
+  /* ---------------- Storage helpers ---------------- */
+  function load(key, fallback){
+    try{
+      var raw = localStorage.getItem(key);
+      if(!raw) return fallback;
+      return JSON.parse(raw);
+    }catch(e){ return fallback; }
+  }
+  function save(key, val){
+    try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){ /* storage unavailable */ }
+  }
+
+  var products = load(LS_PRODUCTS, null);
+  if(!products){ products = seedProducts(); save(LS_PRODUCTS, products); }
+  var orders = load(LS_ORDERS, null);
+  if(!orders){ orders = seedOrders(); save(LS_ORDERS, orders); }
+
+  /* ---------------- Toast ---------------- */
+  var toastEl = document.getElementById("toast");
+  var toastTimer;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2200);
+  }
+
+  /* ---------------- Auth gate ---------------- */
+  var gate = document.getElementById("gate");
+  var shell = document.getElementById("shell");
+  var gatePass = document.getElementById("gate-pass");
+  var gateError = document.getElementById("gate-error");
+
+  function unlock(){
+    gate.style.display = "none";
+    shell.classList.add("active");
+    renderAll();
+  }
+  function tryLogin(){
+    if(gatePass.value === ADMIN_PASSWORD){
+      sessionStorage.setItem(LS_SESSION, "1");
+      unlock();
+    }else{
+      gateError.textContent = "Incorrect password. Try again.";
+      gatePass.value = "";
+      gatePass.focus();
+    }
+  }
+  document.getElementById("gate-submit").addEventListener("click", tryLogin);
+  gatePass.addEventListener("keydown", function(e){ if(e.key === "Enter") tryLogin(); });
+  document.getElementById("logout-btn").addEventListener("click", function(){
+    sessionStorage.removeItem(LS_SESSION);
+    location.reload();
+  });
+
+  if(sessionStorage.getItem(LS_SESSION) === "1"){ unlock(); }
+
+  /* ---------------- Cross-tab sync (so a new order/product from the storefront shows up live) ---------------- */
+  window.addEventListener("storage", function(e){
+    if(e.key === LS_ORDERS){
+      orders = load(LS_ORDERS, []);
+      if(shell.classList.contains("active")) renderOrders();
+    }
+    if(e.key === LS_PRODUCTS){
+      products = load(LS_PRODUCTS, []);
+      if(shell.classList.contains("active")) renderProducts();
+    }
+  });
+
+  /* ---------------- Nav ---------------- */
+  var navItems = document.querySelectorAll(".nav-item[data-nav]");
+  var views = document.querySelectorAll(".view");
+  function goTo(name){
+    navItems.forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-nav") === name); });
+    views.forEach(function(v){ v.classList.toggle("active", v.id === "view-" + name); });
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.querySelectorAll("[data-nav]").forEach(function(el){
+    el.addEventListener("click", function(){ goTo(el.getAttribute("data-nav")); });
+  });
+
+  /* ---------------- Rendering ---------------- */
+  function money(n){ return "₹" + Number(n).toLocaleString("en-IN"); }
+  function timeAgo(iso){
+    var mins = Math.round((Date.now() - new Date(iso).getTime())/60000);
+    if(mins < 1) return "just now";
+    if(mins < 60) return mins + " min ago";
+    var hrs = Math.round(mins/60);
+    if(hrs < 24) return hrs + " hr ago";
+    return Math.round(hrs/24) + " d ago";
+  }
+
+  function orderItemsText(order){
+    return order.items.map(function(it){ return it.qty + "× " + it.name; }).join(", ");
+  }
+
+  function orderCard(order, opts){
+    opts = opts || {};
+    var actionsHtml = "";
+    if(order.status === "new"){
+      actionsHtml =
+        '<button class="btn btn-primary btn-sm" data-action="advance" data-id="'+order.id+'" data-to="pending">Confirm order</button>' +
+        '<button class="btn btn-danger btn-sm" data-action="advance" data-id="'+order.id+'" data-to="cancelled">Cancel</button>';
+    }else if(order.status === "pending"){
+      actionsHtml =
+        '<button class="btn btn-primary btn-sm" data-action="advance" data-id="'+order.id+'" data-to="packed">Mark packed</button>' +
+        '<button class="btn btn-danger btn-sm" data-action="advance" data-id="'+order.id+'" data-to="cancelled">Cancel</button>';
+    }else if(order.status === "packed"){
+      actionsHtml = '<button class="btn btn-primary btn-sm" data-action="advance" data-id="'+order.id+'" data-to="out_for_delivery">Out for delivery</button>';
+    }else if(order.status === "out_for_delivery"){
+      actionsHtml = '<button class="btn btn-primary btn-sm" data-action="advance" data-id="'+order.id+'" data-to="delivered">Mark delivered</button>';
+    }
+
+    return (
+      '<div class="order-tag">' +
+        '<div>' +
+          '<div class="order-id">#'+order.id+' · '+order.customer.name+'</div>' +
+          '<div class="order-meta">'+order.customer.phone+' · '+order.customer.address+' · '+timeAgo(order.placedAt)+'</div>' +
+          '<div class="order-items"><span>Items:</span> '+orderItemsText(order)+'</div>' +
+          '<div class="order-total">'+money(order.total)+'</div>' +
+        '</div>' +
+        '<div class="stamp '+order.status+'">'+STATUS_LABELS[order.status]+'</div>' +
+        (opts.showActions === false ? "" : '<div class="order-actions">'+actionsHtml+'</div>') +
+      '</div>'
+    );
+  }
+
+  function renderList(el, list, opts){
+    if(list.length === 0){
+      el.innerHTML = '<p style="text-align:center;color:var(--ink-soft);padding:24px 0;">No orders here right now.</p>';
+      return;
+    }
+    el.innerHTML = list.slice().sort(function(a,b){ return new Date(b.placedAt) - new Date(a.placedAt); })
+      .map(function(o){ return orderCard(o, opts); }).join("");
+  }
+
+  function renderOrders(){
+    var newList = orders.filter(function(o){ return o.status === "new"; });
+    var pendingList = orders.filter(function(o){ return o.status === "pending"; });
+
+    renderList(document.getElementById("new-orders-list"), newList);
+    renderList(document.getElementById("pending-orders-list"), pendingList);
+    renderList(document.getElementById("dash-recent-orders"), orders.slice(0,4), {showActions:false});
+
+    var activeTab = document.querySelector("#all-orders-tabs .tab-btn.active");
+    var status = activeTab ? activeTab.getAttribute("data-status") : "all";
+    var filtered = status === "all" ? orders : orders.filter(function(o){ return o.status === status; });
+    renderList(document.getElementById("all-orders-list"), filtered);
+
+    document.getElementById("stat-new").textContent = newList.length;
+    document.getElementById("stat-pending").textContent = pendingList.length;
+    document.getElementById("nav-count-new").textContent = newList.length;
+    document.getElementById("nav-count-pending").textContent = pendingList.length;
+
+    var today = new Date().toDateString();
+    var revenueToday = orders.filter(function(o){
+      return new Date(o.placedAt).toDateString() === today && o.status !== "cancelled";
+    }).reduce(function(sum,o){ return sum + o.total; }, 0);
+    document.getElementById("stat-revenue").textContent = money(revenueToday);
+  }
+
+  function renderProducts(){
+    var tbody = document.getElementById("product-table-body");
+    if(products.length === 0){
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No products yet. Click "Add product" to create one.</td></tr>';
+    }else{
+      tbody.innerHTML = products.map(function(p){
+        var thumb = p.image ? p.image : "";
+        return (
+          '<tr>' +
+            '<td><div class="cell-flex">' +
+              (thumb ? '<img class="prod-thumb" src="'+thumb+'" alt="">' : '<div class="prod-thumb"></div>') +
+              '<div><div class="prod-name">'+p.name+'</div><div class="prod-cat">'+money(p.price)+(p.mrp && p.mrp>p.price ? ' <s style="color:#B7C2B8;">'+money(p.mrp)+'</s>' : '')+'</div></div>' +
+            '</div></td>' +
+            '<td class="prod-cat">'+(CATEGORY_LABELS[p.category]||p.category)+'</td>' +
+            '<td>'+money(p.price)+'</td>' +
+            '<td>'+(p.stock > 0 ? p.stock+' in stock' : '<span style="color:var(--stamp-red);">Out of stock</span>')+'</td>' +
+            '<td style="text-align:right;white-space:nowrap;">' +
+              '<button class="btn btn-outline btn-sm" data-action="edit-product" data-id="'+p.id+'">Edit</button> ' +
+              '<button class="btn btn-danger btn-sm" data-action="delete-product" data-id="'+p.id+'">Delete</button>' +
+            '</td>' +
+          '</tr>'
+        );
+      }).join("");
+    }
+    document.getElementById("stat-products").textContent = products.length;
+    document.getElementById("nav-count-products").textContent = products.length;
+  }
+
+  function renderAll(){ renderProducts(); renderOrders(); }
+
+  /* ---------------- Order actions ---------------- */
+  document.addEventListener("click", function(e){
+    var btn = e.target.closest("[data-action='advance']");
+    if(btn){
+      var id = btn.getAttribute("data-id");
+      var to = btn.getAttribute("data-to");
+      var order = orders.find(function(o){ return o.id === id; });
+      if(order){
+        order.status = to;
+        save(LS_ORDERS, orders);
+        renderOrders();
+        toast("Order #"+id+" marked "+STATUS_LABELS[to].toLowerCase()+".");
+      }
+    }
+  });
+
+  document.querySelectorAll("#all-orders-tabs .tab-btn").forEach(function(tab){
+    tab.addEventListener("click", function(){
+      document.querySelectorAll("#all-orders-tabs .tab-btn").forEach(function(t){ t.classList.remove("active"); });
+      tab.classList.add("active");
+      renderOrders();
+    });
+  });
+
+  /* ---------------- Product modal ---------------- */
+  var modalOverlay = document.getElementById("product-modal-overlay");
+  var modalTitle = document.getElementById("product-modal-title");
+  var form = document.getElementById("product-form");
+  var pfId = document.getElementById("pf-id");
+  var pfName = document.getElementById("pf-name");
+  var pfPrice = document.getElementById("pf-price");
+  var pfMrp = document.getElementById("pf-mrp");
+  var pfCategory = document.getElementById("pf-category");
+  var pfStock = document.getElementById("pf-stock");
+  var pfDesc = document.getElementById("pf-desc");
+  var pfImageFile = document.getElementById("pf-image-file");
+  var pfImageUrl = document.getElementById("pf-image-url");
+  var pfImagePreview = document.getElementById("pf-image-preview");
+  var currentImageData = "";
+
+  function openModal(product){
+    form.reset();
+    currentImageData = "";
+    pfImagePreview.src = "";
+    pfImagePreview.style.display = "none";
+    if(product){
+      modalTitle.textContent = "Edit product";
+      pfId.value = product.id;
+      pfName.value = product.name;
+      pfPrice.value = product.price;
+      pfMrp.value = product.mrp || "";
+      pfCategory.value = product.category;
+      pfStock.value = product.stock;
+      pfDesc.value = product.desc || "";
+      if(product.image){
+        currentImageData = product.image;
+        pfImagePreview.src = product.image;
+        pfImagePreview.style.display = "block";
+      }
+    }else{
+      modalTitle.textContent = "Add product";
+      pfId.value = "";
+    }
+    modalOverlay.classList.add("active");
+    pfName.focus();
+  }
+  function closeModal(){ modalOverlay.classList.remove("active"); }
+
+  document.getElementById("open-add-product").addEventListener("click", function(){ openModal(null); });
+  document.getElementById("product-modal-cancel").addEventListener("click", closeModal);
+  modalOverlay.addEventListener("click", function(e){ if(e.target === modalOverlay) closeModal(); });
+
+  pfImageFile.addEventListener("change", function(){
+    var file = pfImageFile.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e){
+      currentImageData = e.target.result;
+      pfImagePreview.src = currentImageData;
+      pfImagePreview.style.display = "block";
+      pfImageUrl.value = "";
+    };
+    reader.readAsDataURL(file);
+  });
+  pfImageUrl.addEventListener("input", function(){
+    if(pfImageUrl.value.trim()){
+      currentImageData = pfImageUrl.value.trim();
+      pfImagePreview.src = currentImageData;
+      pfImagePreview.style.display = "block";
+    }
+  });
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var id = pfId.value;
+    var data = {
+      name: pfName.value.trim(),
+      price: parseFloat(pfPrice.value) || 0,
+      mrp: pfMrp.value ? parseFloat(pfMrp.value) : null,
+      category: pfCategory.value,
+      stock: parseInt(pfStock.value, 10) || 0,
+      desc: pfDesc.value.trim(),
+      image: currentImageData
+    };
+    if(id){
+      var existing = products.find(function(p){ return p.id === id; });
+      Object.assign(existing, data);
+      toast("Product updated.");
+    }else{
+      data.id = "p" + Date.now();
+      products.unshift(data);
+      toast("Product added.");
+    }
+    save(LS_PRODUCTS, products);
+    renderProducts();
+    closeModal();
+  });
+
+  document.addEventListener("click", function(e){
+    var editBtn = e.target.closest("[data-action='edit-product']");
+    if(editBtn){
+      var p = products.find(function(p){ return p.id === editBtn.getAttribute("data-id"); });
+      if(p) openModal(p);
+    }
+    var delBtn = e.target.closest("[data-action='delete-product']");
+    if(delBtn){
+      var id = delBtn.getAttribute("data-id");
+      var p2 = products.find(function(p){ return p.id === id; });
+      if(p2 && confirm('Delete "'+p2.name+'"? This can\'t be undone.')){
+        products = products.filter(function(p){ return p.id !== id; });
+        save(LS_PRODUCTS, products);
+        renderProducts();
+        toast("Product deleted.");
+      }
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
